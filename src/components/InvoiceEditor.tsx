@@ -123,17 +123,32 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({ data, onChange, on
     }
 
     const runDownload = () => {
-      // @ts-ignore
-      const html2pdf = window.html2pdf;
-      const opt = {
-        margin:       0,
-        filename:     `Invoice_${data.invoiceNo}.pdf`,
-        image:        { type: "jpeg", quality: 1.0 },
-        html2canvas:  { scale: 3, useCORS: true, logging: false, letterRendering: true },
-        jsPDF:        { unit: "mm", format: "a4", orientation: "portrait" }
-      };
-      
-      html2pdf().from(element).set(opt).save();
+      // Add styling class to body to force desktop layout for canvas capture
+      document.body.classList.add("generating-pdf");
+
+      setTimeout(() => {
+        // @ts-ignore
+        const html2pdf = window.html2pdf;
+        const opt = {
+          margin:       0,
+          filename:     `Invoice_${data.invoiceNo}.pdf`,
+          image:        { type: "jpeg", quality: 1.0 },
+          html2canvas:  { scale: 3, useCORS: true, logging: false, letterRendering: true },
+          jsPDF:        { unit: "mm", format: "a4", orientation: "portrait" }
+        };
+        
+        html2pdf()
+          .from(element)
+          .set(opt)
+          .save()
+          .then(() => {
+            document.body.classList.remove("generating-pdf");
+          })
+          .catch((err: any) => {
+            console.error("PDF generation failed:", err);
+            document.body.classList.remove("generating-pdf");
+          });
+      }, 250);
     };
 
     // @ts-ignore
